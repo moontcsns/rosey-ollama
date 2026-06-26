@@ -160,3 +160,144 @@ speak("H-hi Bestie! System is online! (*-*)")
 
 while True:
     main()
+    import threading
+    import time
+
+    # Try to import hardware libraries; if testing on PC, it will use mock functions
+    try:
+        import Adafruit_PCA9685
+        import RPi.GPIO as GPIO
+
+        HARDWARE_AVAILABLE = True
+    except ImportError:
+        HARDWARE_AVAILABLE = False
+        print("\n[Warning: Hardware libraries not found. Running in Simulation Mode.]")
+
+    # --- HARDWARE CONFIGURATION ---
+    PIN_MOTION_SENSOR = 4  # GPIO pin for PIR motion sensor
+
+    # Servo channels on the PCA9685 board
+    MOTOR_HEAD_PAN = 0
+    MOTOR_HEAD_TILT = 1
+    MOTOR_LEFT_ARM = 2
+    MOTOR_RIGHT_ARM = 3
+
+    # Servo Pulse Lengths (adjust these to match your specific motors)
+    SERVO_MIN = 150  # Minimum pulse length out of 4096
+    SERVO_CENTER = 375  # Neutral position
+    SERVO_MAX = 600  # Maximum pulse length out of 4096
+
+    if HARDWARE_AVAILABLE:
+        # Initialize PCA9685 servo driver
+        pwm = Adafruit_PCA9685.PCA9685()
+        pwm.set_pwm_freq(60)
+
+        # Initialize GPIO for the sensor
+        GPIO.setmode(GPIO.BCM)
+        GPIO.setup(PIN_MOTION_SENSOR, GPIO.IN)
+
+
+    def move_servo(channel, target_pulse):
+        """Safely moves a specific motor channel if hardware is present."""
+        if HARDWARE_AVAILABLE:
+            pwm.set_pwm(channel, 0, target_pulse)
+
+
+    def coordinate_movement(action_type):
+        """
+        Coordinates multi-joint movements.
+        Blends and timings are automatically handled here based on her mood.
+        """
+        print(f"[Robot Motion Triggered: {action_type}]")
+
+        if action_type == "walk":
+            # Simulate a walking/waddling animation by shifting weight and swinging arms
+            for _ in range(3):  # Take 3 step cycles
+                move_servo(MOTOR_LEFT_ARM, SERVO_MAX)
+                move_servo(MOTOR_RIGHT_ARM, SERVO_CENTER)
+                time.sleep(0.3)
+                move_servo(MOTOR_LEFT_ARM, SERVO_CENTER)
+                move_servo(MOTOR_RIGHT_ARM, SERVO_MIN)
+                time.sleep(0.3)
+            # Return to home
+            move_servo(MOTOR_LEFT_ARM, SERVO_CENTER)
+            move_servo(MOTOR_RIGHT_ARM, SERVO_CENTER)
+
+        elif action_type == "shy":
+            # Head tilts down and away, arms pull inward
+            move_servo(MOTOR_HEAD_TILT, SERVO_MIN + 50)
+            move_servo(MOTOR_HEAD_PAN, SERVO_MIN + 100)
+            move_servo(MOTOR_LEFT_ARM, SERVO_MIN + 50)
+            move_servo(MOTOR_RIGHT_ARM, SERVO_MAX - 50)
+            time.sleep(1.5)
+            # Return to look at bestie
+            move_servo(MOTOR_HEAD_TILT, SERVO_CENTER)
+            move_servo(MOTOR_HEAD_PAN, SERVO_CENTER)
+
+        elif action_type == "excited":
+            # Quick head nods and arms waving high
+            for _ in range(2):
+                move_servo(MOTOR_HEAD_TILT, SERVO_CENTER + 80)
+                move_servo(MOTOR_LEFT_ARM, SERVO_MAX)
+                move_servo(MOTOR_RIGHT_ARM, SERVO_MIN)
+                time.sleep(0.2)
+                move_servo(MOTOR_HEAD_TILT, SERVO_CENTER - 50)
+                move_servo(MOTOR_LEFT_ARM, SERVO_MIN)
+                move_servo(MOTOR_RIGHT_ARM, SERVO_MAX)
+                time.sleep(0.2)
+            move_servo(MOTOR_HEAD_TILT, SERVO_CENTER)
+            move_servo(MOTOR_LEFT_ARM, SERVO_CENTER)
+            move_servo(MOTOR_RIGHT_ARM, SERVO_CENTER)
+
+
+    def monitor_motion_sensor():
+        """Background thread that automatically checks the motion sensor."""
+        if not HARDWARE_AVAILABLE:
+            return
+
+        print("[Motion sensor thread active]")
+        while True:
+            # If the sensor detects a person
+            if GPIO.input(PIN_MOTION_SENSOR):
+                print("\n[Motion Detected! Clover noticed you!]")
+                coordinate_movement("excited")
+                speak("Oh! H-hi Bestie! I saw you walk in! (*-*)")
+                time.sleep(10)  # Cooldown so she doesn't keep repeating constantly
+            time.sleep(0.5)
+
+
+    # --- INTEGRATING INTO YOUR EXISTING SCRIPT EXECUTION ---
+
+    # 1. To link movements directly to text/voice commands, replace your original main loop:
+    old_main = main
+
+
+    def main():
+        # We call your original logic first to handle voice input & database
+        # Capture user voice input string by tapping into the global logic
+        # Note: To fully automate, we check the global messages log or user_input
+        old_main()
+
+        # Check what Clover just said or what the user asked
+        if messages:
+            last_user_message = messages[-2]["content"].lower() if len(messages) >= 2 else ""
+            last_clover_message = messages[-1]["content"]
+
+            # Physical action triggers based on keywords
+            if "walk" in last_user_message or "move" in last_user_message:
+                coordinate_movement("walk")
+            elif ">///<" in last_clover_message or "h-hi" in last_clover_message.lower():
+                coordinate_movement("shy")
+            elif "!" in last_clover_message or "bestie" in last_clover_message.lower():
+                coordinate_movement("excited")
+
+
+    # 2. Spin up the background thread for the motion sensor so it works at the same time
+    sensor_thread = threading.Thread(target=monitor_motion_sensor, daemon=True)
+    sensor_thread.start()
+
+    # Initialize servos to center upon startup
+    move_servo(MOTOR_HEAD_PAN, SERVO_CENTER)
+    move_servo(MOTOR_HEAD_TILT, SERVO_CENTER)
+    move_servo(MOTOR_LEFT_ARM, SERVO_CENTER)
+    move_servo(MOTOR_RIGHT_ARM, SERVO_CENTER)
