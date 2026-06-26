@@ -6,6 +6,7 @@ import speech_recognition as sr
 import pyttsx3
 from ollama import chat
 
+
 TEMPLATE_DB = "core.db"
 DB_PATH = "llama.db"
 
