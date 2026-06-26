@@ -53,8 +53,8 @@ def main():
         stream=True,
     )
 
-    bobb_response = "bobb: "
-    print(bobb_response, end="")
+    bobb_response = ""
+    print("bobb: ", end="")
     for chunk in stream:
         next_word = chunk["message"]["content"]
         print(next_word, end="", flush=True)
