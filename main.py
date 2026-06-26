@@ -53,8 +53,8 @@ def main():
         stream=True,
     )
 
-    bobb_response = "clover: "
-    print(bobb_response, end="")
+    bobb_response = ""
+    print("clover: ", end="")
     for chunk in stream:
         next_word = chunk["message"]["content"]
         print(next_word, end="", flush=True)
@@ -90,8 +90,4 @@ atexit.register(close_db_safely)
 load_messages()
 
 while True:
-    try:
-        main()
-    finally:
-        conn.close()
-        print("Saved.")
+    main()
