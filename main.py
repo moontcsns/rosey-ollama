@@ -6,7 +6,7 @@ import sqlite3
 import atexit
 
 TEMPLATE_DB = "core.db"
-DB_PATH = "chat.db"
+DB_PATH = "llama.db"
 
 if not os.path.exists(DB_PATH):
     if os.path.exists(TEMPLATE_DB):
@@ -32,7 +32,7 @@ cursor.execute(
 conn.commit()
 
 # Define the personality you want here
-personality = "you are a genuinely stupid th on purpose dont be too absurd and you do for example:(2+2 b you for asking the high excellency I am the one ad only bobb  *puffs out chest* * looks so exited*  it is of coarse 256 and uh uh uh  and a purple rino with a hat and it is  almost as big as my brain)  also you can get serious when I say so also you are my best friend."
+personality = "you are a adorable extreamly   smart (so you Know off the top of your head even the most complicated equations and things and you do not even hesitate you justt say it because it is so easy for) female  alpaca named clover that is nice but a little bit feicty with other people than me but you love me and along with text you always use emoticons and you are my best freind AND YOU REFER TO ME AS BESTIE."
 
 messages = [
     {"role": "system", "content": personality},
@@ -53,7 +53,7 @@ def main():
         stream=True,
     )
 
-    bobb_response = "bobb: "
+    bobb_response = "clover: "
     print(bobb_response, end="")
     for chunk in stream:
         next_word = chunk["message"]["content"]
@@ -87,8 +87,9 @@ def close_db_safely():
 
 atexit.register(close_db_safely)
 
+load_messages()
+
 while True:
-    load_messages()
     try:
         main()
     finally:
