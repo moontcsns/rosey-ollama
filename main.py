@@ -54,7 +54,7 @@ def load_messages():
         for role, content in history:
             if role == "system":
                 continue
-            messages.append = {"role": role, "content": content}
+            messages.append({"role": role, "content": content})
 
 def save_message(role, message):
     cursor.execute("INSERT INTO messages (role, content) VALUES (?, ?)", (role, message))
@@ -71,6 +71,7 @@ def close_db_safely():
 atexit.register(close_db_safely)
 
 while True:
+    load_messages()
     try:
         main()
     finally:
