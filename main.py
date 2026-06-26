@@ -87,8 +87,9 @@ def close_db_safely():
 
 atexit.register(close_db_safely)
 
+load_messages()
+
 while True:
-    load_messages()
     try:
         main()
     finally:
