@@ -301,3 +301,37 @@ while True:
     move_servo(MOTOR_HEAD_TILT, SERVO_CENTER)
     move_servo(MOTOR_LEFT_ARM, SERVO_CENTER)
     move_servo(MOTOR_RIGHT_ARM, SERVO_CENTER)
+
+
+    def coordinate_fast_movement(action_type):
+        """
+        An accelerated movement function designed for faster locomotion/running simulations.
+        Decreases the delay time between servo states to speed up motor performance.
+        """
+        print(f"[Robot Fast Motion Triggered: {action_type}]")
+
+        if action_type == "run":
+            # Simulate a rapid running/scurrying cycle by minimizing the time delay between motor adjustments
+            for _ in range(5):  # Fast cycle
+                move_servo(MOTOR_LEFT_ARM, SERVO_MAX)
+                move_servo(MOTOR_RIGHT_ARM, SERVO_MIN)
+                time.sleep(0.1)  # Dropped from 0.3 to 0.1 for maximum execution speed
+                move_servo(MOTOR_LEFT_ARM, SERVO_MIN)
+                move_servo(MOTOR_RIGHT_ARM, SERVO_MAX)
+                time.sleep(0.1)
+            # Return to standard safe alignment
+            move_servo(MOTOR_LEFT_ARM, SERVO_CENTER)
+            move_servo(MOTOR_RIGHT_ARM, SERVO_CENTER)
+
+
+    # Update the main logic integration to recognize "run" or "fast" commands
+    # Paste this directly under the code added previously to expand her capabilities:
+    old_movement_check = main
+
+
+    def main():
+        old_movement_check()
+        if messages:
+            last_user_message = messages[-2]["content"].lower() if len(messages) >= 2 else ""
+            if "run" in last_user_message or "fast" in last_user_message:
+                coordinate_fast_movement("run")
