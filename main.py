@@ -40,7 +40,10 @@ messages = [
 
 def main():
     prompt = input("Prompt: ")
-    # Add user input
+    if prompt.lower() == "/exit":
+        conn.commit()
+        conn.close()
+        quit()
     messages.append({"role": "user", "content": prompt})
     save_message("user", prompt)
 
