@@ -1,8 +1,22 @@
+import os
+import shutil
+
 from ollama import chat
 import sqlite3
 import atexit
 
+TEMPLATE_DB = "core.db"
 DB_PATH = "chat.db"
+
+if not os.path.exists(DB_PATH):
+    if os.path.exists(TEMPLATE_DB):
+        print("Initializing based on core.db...")
+        shutil.copyfile(TEMPLATE_DB, DB_PATH)
+    else:
+        print("Warning: No template found. Making empty database...")
+else:
+    print("Load chat history...")
+
 conn = sqlite3.connect(DB_PATH)
 cursor = conn.cursor()
 
